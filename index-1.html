@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gullak</title>
+<style>
+:root{--bg:#f6f2ea;--card:#fffdf8;--ink:#1d1830;--soft:#6c647f;--line:#e4dac6;--gold:#8a6410;--hero1:#2a1f52;--hero2:#4b2a6e;--heroink:#fff6df;--btn1:#f6d27a;--btn2:#d9a036;--btnink:#2b1c02;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0c1b;--card:#1a1530;--ink:#f3eefc;--soft:#a79fc4;--line:#342c55;--gold:#f2c96b;--hero1:#241a48;--hero2:#44245f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:16px 14px 110px}
+main,#setup{max-width:480px;margin:0 auto}
+h1,h2,.big{font-family:Georgia,serif;margin:0}h1{font-size:22px}h2{font-size:18px;margin-bottom:10px}
+.big{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums}
+.soft{color:var(--soft);font-size:14px;margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:14px;box-shadow:0 10px 30px #1d183014}
+.hero{background:linear-gradient(140deg,var(--hero1),var(--hero2));color:var(--heroink);border:1px solid #f6d27a66;text-align:center}
+.hero .soft{color:#e6dcf7}
+.bar{height:8px;background:#ffffff26;border-radius:9px;overflow:hidden;margin:14px 0 8px}
+.bar div{height:100%;background:linear-gradient(90deg,var(--btn2),var(--btn1));transition:width .6s}
+button,input{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px}
+input{width:100%;background:var(--bg);margin-bottom:8px}
+button{cursor:pointer}button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.main{background:linear-gradient(135deg,var(--btn1),var(--btn2));color:var(--btnink);border:0;font-weight:700}
+.wide{width:100%;margin-top:14px;padding:16px;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.grid button{padding:10px 0;font-size:13px;border-radius:50%;aspect-ratio:1}
+.grid .on{background:linear-gradient(135deg,var(--btn1),var(--btn2));color:var(--btnink);border:0;opacity:1}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.item:last-child{border:0}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;display:flex;padding:6px;box-shadow:0 8px 30px #0004}
+nav button{flex:1;border:0;background:none;padding:10px 2px;font-size:14px}
+nav [aria-current]{background:var(--hero2);color:#fff}
+#msg{color:var(--gold);font-size:14px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="setup" class="card" hidden></div>
+<main>
+  <h1 id="title">Gullak</h1>
+  <p id="msg" role="status"></p>
+
+  <section id="login" class="card hero" hidden>
+    <h2>Save together</h2>
+    <p class="soft">One shared gullak, on every member's phone.</p>
+    <button class="main wide" id="signin">Continue with Google</button>
+  </section>
+
+  <section id="home" hidden>
+    <div class="card hero">
+      <p class="soft">Gullak balance</p>
+      <div class="big" id="balance"></div>
+      <div class="bar"><div id="fill"></div></div>
+      <p class="soft" id="progress"></p>
+    </div>
+    <div class="card" id="slip" hidden style="text-align:center">
+      <p class="soft">Put this in your gullak</p>
+      <div class="big" id="pickAmt"></div>
+      <div class="row"><button class="main" id="yes">I saved it</button><button id="no">Cancel</button></div>
+    </div>
+    <button class="main wide" id="draw">Pick a random amount</button>
+    <p class="soft" id="today" style="text-align:center"></p>
+    <div class="card"><h2>Members</h2><div id="members"></div></div>
+  </section>
+
+  <section id="amounts" class="card" hidden>
+    <h2>All 365 amounts</h2>
+    <p class="soft">Gold coins are saved. Tap another to choose it.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="history" hidden>
+    <form class="card" id="wform">
+      <h2>Withdraw</h2>
+      <input id="wamt" type="number" inputmode="numeric" min="1" step="1" placeholder="Amount in ₹" aria-label="Amount" required>
+      <input id="wnote" maxlength="60" placeholder="Reason (optional)" aria-label="Reason">
+      <button class="main" style="width:100%">Withdraw</button>
+    </form>
+    <div class="card"><h2>History</h2><div id="list"></div></div>
+  </section>
+
+  <section id="more" hidden>
+    <div class="card" id="current">
+      <h2>This gullak</h2>
+      <input id="gname" maxlength="30" aria-label="Gullak name">
+      <p class="soft">Your name in this gullak</p>
+      <input id="myname" maxlength="20" aria-label="Your name">
+      <div class="row"><button class="main" id="saveNames">Save names</button><button id="invite">Invite people</button></div>
+      <button id="leave" style="width:100%;margin-top:8px">Leave this gullak</button>
+    </div>
+    <div class="card">
+      <h2>My gullaks</h2>
+      <div id="mine"></div>
+      <input id="newName" maxlength="30" placeholder="New gullak name" aria-label="New gullak name" style="margin-top:10px">
+      <button id="create" class="main" style="width:100%">Create gullak</button>
+    </div>
+    <div class="card">
+      <button id="import" style="width:100%">Import old records from this phone</button>
+      <button id="signout" style="width:100%;margin-top:8px">Sign out</button>
+    </div>
+  </section>
+</main>
+
+<nav hidden>
+  <button data-tab="home">Home</button><button data-tab="amounts">Amounts</button>
+  <button data-tab="history">History</button><button data-tab="more">Gullaks</button>
+</nav>
+
+<script type="module">
+/* Firebase project settings */
+const firebaseConfig = {
+  apiKey: "AIzaSyDyxbvFlQ_HEFfIk0ahsuINyLtFNmBg8YA",
+  authDomain: "gullak-5d4dc.firebaseapp.com",
+  projectId: "gullak-5d4dc",
+  storageBucket: "gullak-5d4dc.firebasestorage.app",
+  messagingSenderId: "521295660020",
+  appId: "1:521295660020:web:a3a4794a472275df416fa1"
+};
+
+const $=id=>document.getElementById(id);
+if(!firebaseConfig){
+  document.querySelector("main").hidden=true;
+  $("setup").hidden=false;
+  $("setup").textContent="Setup needed: add the Firebase config to this file.";
+}else start().catch(()=>{$("msg").textContent="Could not load. Check your internet and reload.";});
+
+async function start(){
+const v="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
+const [A,U,F]=await Promise.all([import(v+"app.js"),import(v+"auth.js"),import(v+"firestore.js")]);
+const app=A.initializeApp(firebaseConfig);
+const auth=U.getAuth(app);
+const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+const DAYS=365, TOTAL=DAYS*(DAYS+1)/2;
+const rs=n=>"₹"+n.toLocaleString("en-IN");
+const today=()=>new Date().toLocaleDateString("en-CA");
+const nice=d=>new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+let user=null, mine=[], gid=null, log=[], pick=null, tabName="home", stopList=null, stopLog=null, shownFor="";
+let joinId=new URLSearchParams(location.search).get("join");
+
+const say=t=>$("msg").textContent=t;
+const fail=()=>say("That did not work. Check your internet, or you may not have access.");
+const gref=id=>F.doc(db,"gullaks",id);
+const g=()=>mine.find(x=>x.id===gid);
+const nameOf=uid=>(g()?.names?.[uid])||"Member";
+const myDefault=()=>(user.displayName||"Member").slice(0,20);
+const sum=(l,t)=>l.filter(e=>e.type===t).reduce((s,e)=>s+e.amt,0);
+const balance=()=>sum(log,"save")-sum(log,"withdraw");
+const done=()=>new Set(log.filter(e=>e.type==="save").map(e=>e.amt));
+function el(tag,text,parent){const n=document.createElement(tag);n.textContent=text;parent?.append(n);return n;}
+
+function open_(id){
+  gid=id; log=[]; pick=null; stopLog?.(); stopLog=null;
+  if(id){
+    localStorage.setItem("lastGullak",id);
+    stopLog=F.onSnapshot(F.collection(db,"gullaks",id,"entries"),s=>{
+      log=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at); render();
+    },fail);
+  }
+  render();
+}
+
+U.onAuthStateChanged(auth,async u=>{
+  user=u; stopList?.(); stopLog?.(); mine=[]; gid=null; log=[];
+  $("login").hidden=!!u; document.querySelector("nav").hidden=!u;
+  if(!u){["home","amounts","history","more"].forEach(i=>$(i).hidden=true);return;}
+  if(joinId){
+    const id=joinId; joinId=null;
+    if(confirm("Join this shared gullak? Members can see your name and entries.")){
+      try{
+        const have=await F.getDocs(F.query(F.collection(db,"gullaks"),F.where("memberIds","array-contains",u.uid)));
+        if(!have.docs.some(d=>d.id===id))
+          await F.updateDoc(gref(id),new F.FieldPath("names",u.uid),myDefault(),"memberIds",F.arrayUnion(u.uid));
+        localStorage.setItem("lastGullak",id);
+      }catch(e){say("Could not join. The link is wrong or you were removed.");}
+    }
+    history.replaceState(null,"",location.pathname);
+  }
+  stopList=F.onSnapshot(F.query(F.collection(db,"gullaks"),F.where("memberIds","array-contains",u.uid)),s=>{
+    mine=s.docs.map(d=>({id:d.id,...d.data()}));
+    if(!g()){
+      const last=localStorage.getItem("lastGullak");
+      const next=mine.find(x=>x.id===last)||mine[0];
+      if(!next) tabName="more";
+      open_(next?.id||null);
+    }else render();
+  },fail);
+  render();
+});
+
+function render(){
+  if(!user) return;
+  const cur=g(), saved=sum(log,"save"), d=done();
+  ["home","amounts","history","more"].forEach(i=>$(i).hidden=i!==tabName);
+  document.querySelectorAll("nav button").forEach(b=>{
+    b.disabled=!cur&&b.dataset.tab!=="more";
+    b.dataset.tab===tabName?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");
+  });
+  $("title").textContent=cur?cur.name:"Gullak";
+  $("current").hidden=!cur;
+  $("balance").textContent=rs(balance());
+  $("fill").style.width=Math.min(100,saved/TOTAL*100)+"%";
+  $("progress").textContent=d.size+" of 365 saved. "+rs(TOTAL-saved)+" left to reach "+rs(TOTAL)+".";
+  $("slip").hidden=pick===null; $("draw").hidden=pick!==null; $("draw").disabled=d.size===DAYS;
+  if(pick!==null) $("pickAmt").textContent=rs(pick);
+  $("today").textContent=log.some(e=>e.type==="save"&&e.uid===user.uid&&e.date===today())?"You have already saved today.":"";
+  [...$("grid").children].forEach((b,i)=>{const on=d.has(i+1);b.className=on?"on":"";b.disabled=on;});
+
+  const m=$("members"); m.textContent="";
+  cur?.memberIds.forEach(uid=>{
+    const row=el("div","",m); row.className="item";
+    const mineOnly=log.filter(e=>e.uid===uid);
+    el("span",nameOf(uid)+(uid===user.uid?" (you)":""),row);
+    el("b","Saved "+rs(sum(mineOnly,"save"))+", took "+rs(sum(mineOnly,"withdraw")),row);
+    if(cur.ownerId===user.uid&&uid!==user.uid){
+      el("button","Remove",row).onclick=()=>{
+        if(confirm("Remove "+nameOf(uid)+"?")) F.updateDoc(gref(gid),{memberIds:F.arrayRemove(uid),blocked:F.arrayUnion(uid)}).catch(fail);
+      };
+    }
+  });
+
+  const l=$("list"); l.textContent="";
+  if(!log.length) el("p","Nothing yet.",l);
+  log.forEach(e=>{
+    const row=el("div","",l); row.className="item";
+    el("span",nice(e.date)+": "+nameOf(e.uid)+(e.type==="save"?" saved":" withdrew")+(e.note?" ("+e.note+")":""),row);
+    el("b",(e.type==="save"?"+":"−")+rs(e.amt),row);
+    if(e.uid===user.uid) el("button","Undo",row).onclick=()=>{
+      if(e.type==="save"&&balance()<e.amt){say("Cannot undo: that money was already withdrawn.");return;}
+      if(confirm("Remove this entry?")) F.deleteDoc(F.doc(db,"gullaks",gid,"entries",e.id)).catch(fail);
+    };
+  });
+
+  const list=$("mine"); list.textContent="";
+  if(!mine.length) el("p","Create your first gullak, or open an invite link.",list);
+  mine.forEach(x=>{
+    const b=el("button",x.name+(x.id===gid?" ✓":""),list);
+    b.style.cssText="width:100%;margin-bottom:6px";
+    b.onclick=()=>{tabName="home";open_(x.id);};
+  });
+  if(cur){
+    const key=gid+cur.name+nameOf(user.uid);
+    if(key!==shownFor){shownFor=key;$("gname").value=cur.name;$("myname").value=nameOf(user.uid);}
+    $("leave").hidden=cur.ownerId===user.uid;
+  }
+}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tabName=b.dataset.tab;say("");render();scrollTo(0,0);});
+for(let n=1;n<=DAYS;n++){const b=el("button",n,$("grid"));b.onclick=()=>{pick=n;tabName="home";render();scrollTo(0,0);};}
+$("signin").onclick=()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()).catch(e=>say("Sign-in failed ("+e.code+"). Open this page in Chrome and allow pop-ups."));
+$("signout").onclick=()=>U.signOut(auth);
+$("draw").onclick=()=>{
+  const d=done(), left=[];
+  for(let n=1;n<=DAYS;n++) if(!d.has(n)) left.push(n);
+  pick=left[Math.floor(Math.random()*left.length)]; render();
+};
+$("no").onclick=()=>{pick=null;render();};
+const entry=(type,amt,note="")=>({type,amt,note,uid:user.uid,date:today(),at:Date.now()});
+$("yes").onclick=()=>{
+  if(pick===null) return;
+  const amt=pick; pick=null;
+  if(done().has(amt)){say("Someone already saved "+rs(amt)+".");render();return;}
+  F.setDoc(F.doc(db,"gullaks",gid,"entries","s"+amt),entry("save",amt)).catch(()=>say(rs(amt)+" was not recorded. Someone may have saved it first."));
+  render();
+};
+$("wform").onsubmit=ev=>{
+  ev.preventDefault();
+  const amt=Number($("wamt").value);
+  if(!Number.isInteger(amt)||amt<1||amt>balance()){alert("Enter a whole amount from ₹1 to "+rs(balance()));return;}
+  const note=$("wnote").value.trim(); ev.target.reset();
+  F.addDoc(F.collection(db,"gullaks",gid,"entries"),entry("withdraw",amt,note)).catch(fail);
+};
+$("create").onclick=()=>{
+  const name=$("newName").value.trim();
+  if(!name){alert("Give your gullak a name.");return;}
+  const ref=F.doc(F.collection(db,"gullaks"));
+  localStorage.setItem("lastGullak",ref.id);
+  F.setDoc(ref,{name,ownerId:user.uid,memberIds:[user.uid],names:{[user.uid]:myDefault()},blocked:[]}).catch(fail);
+  $("newName").value=""; tabName="home"; gid=null;
+};
+$("saveNames").onclick=()=>{
+  const name=$("gname").value.trim(), me=$("myname").value.trim();
+  if(!name||!me){alert("Names cannot be empty.");return;}
+  F.updateDoc(gref(gid),"name",name,new F.FieldPath("names",user.uid),me).catch(fail);
+  say("Names saved.");
+};
+$("invite").onclick=async()=>{
+  const url=location.origin+location.pathname+"?join="+gid;
+  try{
+    if(navigator.share) await navigator.share({title:g().name,url});
+    else{await navigator.clipboard.writeText(url);say("Invite link copied.");}
+  }catch(e){if(e.name!=="AbortError") prompt("Copy this invite link",url);}
+};
+$("leave").onclick=()=>{
+  if(!confirm("Leave this gullak?")) return;
+  const id=gid; open_(null);
+  F.updateDoc(gref(id),{memberIds:F.arrayRemove(user.uid)}).catch(fail);
+};
+$("import").onclick=async()=>{
+  if(!g()){alert("Create or open a gullak first.");return;}
+  let old=[],names=[];
+  try{
+    old=JSON.parse(localStorage.getItem("savings2027"))||[];
+    names=JSON.parse(localStorage.getItem("savings2027names"))||[];
+  }catch(e){}
+  if(!old.length){alert("No old records on this phone.");return;}
+  if(!confirm("Add "+old.length+" old records to "+g().name+"?")) return;
+  let failed=0;
+  for(const e of old){
+    const id=e.type==="save"?"s"+e.amt:"old"+e.id;
+    const note=[names[e.who],e.note].filter(Boolean).join(": ").slice(0,60);
+    try{await F.setDoc(F.doc(db,"gullaks",gid,"entries",id),{type:e.type,amt:e.amt,note,uid:user.uid,date:e.date,at:e.id});}
+    catch(x){failed++;}
+  }
+  say(failed?failed+" records were skipped (already there or not allowed).":"Old records imported.");
+};
+}
+</script>
+</body>
+</html>
